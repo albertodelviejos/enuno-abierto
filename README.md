@@ -1,59 +1,67 @@
 # EnUno
 
-Plataforma para entrenadores personales y sus equipos. Tiene dos partes:
+**English** · [Español](README.es.md)
 
-- un **panel** donde el equipo lleva ventas, clientes, entrenos, nutrición, reservas y cobros;
-- una **app** donde sus clientes entrenan, apuntan su progreso y hablan con su coach.
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![App CI](https://github.com/albertodelviejos/enuno-abierto/actions/workflows/ci.yml/badge.svg)](https://github.com/albertodelviejos/enuno-abierto/actions/workflows/ci.yml)
+[![Database tests](https://github.com/albertodelviejos/enuno-abierto/actions/workflows/db-tests.yml/badge.svg)](https://github.com/albertodelviejos/enuno-abierto/actions/workflows/db-tests.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white)
 
-Está en producción, con negocios reales dentro. La interfaz, el código y la documentación están en español, porque se hizo para el mercado español.
+A platform for personal trainers and their teams. It has two parts:
 
-## Qué hace
+- a **dashboard** where the team runs sales, clients, training, nutrition, bookings and payments;
+- an **app** where their clients train, log their progress and talk to their coach.
 
-**Panel del equipo.** Cada negocio tiene tres roles (admin, comercial y coach), y cada uno ve solo lo que le toca.
+It is in production, with real businesses on it. It was built for the Spanish market, so the interface, the code comments and the rest of the documentation are in Spanish. This README is in both languages.
 
-- **Captación y ventas:** leads, llamadas, reuniones, landings, formularios y referidos.
-- **Clientes:** ficha, semáforo de salud, alertas de riesgo, notas internas y tareas.
-- **Entrenamiento:** biblioteca de ejercicios, programas y sesiones.
-- **Nutrición:** planes, comidas con alternativas y recetas.
-- **Comunicación:** chat con cada cliente y en grupo, anuncios, comunidad y recursos.
-- **Reservas:**
-  - agenda pública con captcha;
-  - clases de grupo con lista de espera;
-  - Google Calendar y Calendly.
-- **Dinero:** cobros con la cuenta de Stripe de cada negocio, facturas, comisiones del equipo y cuadro de mandos.
-- **IA:** con Claude, de Anthropic. Redacta fichas de cliente, adapta entrenos y ayuda con la nutrición.
+## What it does
 
-**App del cliente.** Hoy es la PWA de `/app`. Incluye:
+**Team dashboard.** Each business has three roles (admin, sales and coach), and each one only sees what it needs.
 
-- el entreno del día, con registro de series;
-- progreso: métricas, fotos y logros;
-- nutrición, chat, reservas y notificaciones push.
+- **Lead generation and sales:** leads, calls, meetings, landing pages, forms and referrals.
+- **Clients:** client profile, health traffic light, churn-risk alerts, internal notes and tasks.
+- **Training:** exercise library, programs and sessions.
+- **Nutrition:** meal plans, meals with alternatives, and recipes.
+- **Communication:** one-to-one and group chat, announcements, community and resources.
+- **Bookings:**
+  - public booking page with a captcha;
+  - group classes with a waiting list;
+  - Google Calendar and Calendly.
+- **Money:** payments through each business's own Stripe account, invoices, team commissions and a dashboard.
+- **AI:** with Claude, by Anthropic. It drafts client profiles, adapts workouts and helps with nutrition.
 
-La va a sustituir una app nativa en Flutter. Vive en otro repositorio y habla directamente con la misma base de datos.
+**Client app.** Today it is the PWA at `/app`. It includes:
 
-**Cada negocio con su marca.** Cada uno entra por su subdominio (`<slug>.enuno.app`) o por un dominio propio, con su logo y sus colores.
+- today's workout, with set logging;
+- progress: metrics, photos and achievements;
+- nutrition, chat, bookings and push notifications.
 
-## Cómo está hecho
+A native Flutter app is going to replace it. It lives in another repository and talks directly to the same database.
 
-- **Next.js 16** (App Router) en Vercel, sobre **Supabase**: Postgres, Auth, Storage y Realtime.
-- **Todos los negocios comparten un solo despliegue y una sola base.** Para separarlos:
-  - cada tabla lleva `account_id`, una política RLS restrictiva (`tenant_isolation`) y un trigger que rellena ese `account_id`;
-  - el negocio activo viaja en el JWT, con `custom_access_token_hook`;
-  - un test pgTAP hace fallar el CI si una tabla nueva no cumple alguna de esas tres cosas.
-- **Buena parte de la lógica vive en SQL**, en funciones y triggers. Así la web y la app móvil aplican las mismas reglas.
-- **Integraciones:**
-  - Stripe y Google, por `fetch` y sin SDK;
-  - Resend para el correo y Web Push para las notificaciones;
-  - el SDK de Anthropic para la IA;
-  - Cloudflare Turnstile como captcha.
+**Every business with its own brand.** Each one has its own subdomain (`<slug>.enuno.app`) or a custom domain, with its own logo and colors.
 
-## Arrancar en local
+## How it is built
 
-Hace falta:
+- **Next.js 16** (App Router) on Vercel, on top of **Supabase**: Postgres, Auth, Storage and Realtime.
+- **All businesses share one deployment and one database.** To keep them apart:
+  - every table has an `account_id`, a restrictive RLS policy (`tenant_isolation`) and a trigger that fills in that `account_id`;
+  - the active business travels in the JWT, set by `custom_access_token_hook`;
+  - a pgTAP test fails CI if a new table is missing any of those three.
+- **A good part of the logic lives in SQL**, in functions and triggers. That way the web and the mobile app enforce the same rules.
+- **Integrations:**
+  - Stripe and Google, through `fetch` and with no SDK;
+  - Resend for email and Web Push for notifications;
+  - the Anthropic SDK for AI;
+  - Cloudflare Turnstile as the captcha.
 
-- Node 24, que es la versión que fija `engines.node`;
+## Running it locally
+
+You need:
+
+- Node 24, the version pinned in `engines.node`;
 - Docker;
-- la [CLI de Supabase](https://supabase.com/docs/guides/local-development), en la versión 2.117.0, la misma del CI.
+- the [Supabase CLI](https://supabase.com/docs/guides/local-development), version 2.117.0, the same one CI uses.
 
 ```bash
 npm ci
@@ -61,112 +69,114 @@ supabase start
 cp .env.example .env.local
 ```
 
-`supabase start` hace dos cosas: levanta en Docker Postgres, Auth, Studio y Mailpit, y aplica todas las migraciones de `supabase/migrations/`. Cuando acaba, rellena `.env.local`:
+`supabase start` does two things: it starts Postgres, Auth, Studio and Mailpit in Docker, and it applies every migration in `supabase/migrations/`. When it finishes, fill in `.env.local`:
 
-| Variable | Valor en local |
+| Variable | Local value |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | `http://127.0.0.1:54321` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Las que muestra `supabase status` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | The ones `supabase status` shows |
 | `APP_URL` | `http://localhost:3000` |
-| `CRON_SECRET` | Cualquier cadena |
+| `CRON_SECRET` | Any string |
 
-Las demás variables son opcionales: si falta una, se apaga la función que depende de ella. Por ejemplo:
+The other variables are optional: if one is missing, the feature that depends on it is turned off. For example:
 
-- sin `RESEND_API_KEY` no sale el correo propio de la app;
-- sin `ANTHROPIC_API_KEY` no hay IA.
+- without `RESEND_API_KEY`, the app's own emails are not sent;
+- without `ANTHROPIC_API_KEY`, there is no AI.
 
-El catálogo completo, con lo que se rompe si falta cada variable, está en [`.env.example`](.env.example) y en `src/lib/env.ts`.
+The full list, with what breaks when each variable is missing, is in [`.env.example`](.env.example) and in `src/lib/env.ts`.
 
-### El primer negocio
+### The first business
 
-La base arranca vacía.
+The database starts empty.
 
-1. Abre el editor SQL de Studio (http://localhost:54323) y crea un negocio con su primer admin:
+1. Open the SQL editor in Studio (http://localhost:54323) and create a business with its first admin:
 
    ```sql
-   select public.provision_account('Mi negocio', 'mi-negocio', 'yo@ejemplo.com');
+   select public.provision_account('My business', 'my-business', 'me@example.com');
    ```
 
-2. Arranca la web con `npm run dev`.
-3. Abre http://localhost:3000/login y pide un enlace de acceso para ese correo.
-4. El correo llega a Mailpit (http://localhost:54324). Al entrar desde el enlace, quedas como admin de ese negocio.
+2. Start the web app with `npm run dev`.
+3. Open http://localhost:3000/login and ask for a sign-in link for that email.
+4. The email arrives in Mailpit (http://localhost:54324). Once you sign in from the link, you are the admin of that business.
 
-Para probar la app del cliente:
+To try the client app:
 
-1. Desde el panel, da de alta un cliente con otro correo.
-2. Entra con ese correo en http://localhost:3000/app/login. El código de 6 dígitos también llega a Mailpit.
+1. From the dashboard, add a client with a different email.
+2. Sign in with that email at http://localhost:3000/app/login. The 6-digit code also arrives in Mailpit.
 
-## Comprobar un cambio
+## Checking a change
 
 ```bash
-make check     # tsc --noEmit + lint + npm test: lo mismo que el CI de la app
+make check     # tsc --noEmit + lint + npm test: the same as the app CI
 npx next build
 ```
 
-- **`npm test`** ejecuta los `scripts/test-*.mjs`. Son pruebas con Supabase, Resend y Stripe simulados, sin red ni base de datos. Un fichero nuevo entra en la batería solo si sigue ese nombre.
-- **`npm run test:db`** ejecuta los tests pgTAP de `supabase/tests/` contra la base local, así que necesita `supabase start`. Incluye:
-  - un meta-test de aislamiento entre negocios (`00_*`);
-  - un test del contrato con la app móvil (`09_*`);
-  - un test por cada migración relevante.
+- **`npm test`** runs the `scripts/test-*.mjs` files. They are tests with Supabase, Resend and Stripe mocked, with no network and no database. A new file joins the suite only if it follows that naming pattern.
+- **`npm run test:db`** runs the pgTAP tests in `supabase/tests/` against the local database, so it needs `supabase start`. They include:
+  - a meta-test for isolation between businesses (`00_*`);
+  - a test of the contract with the mobile app (`09_*`);
+  - one test for each relevant migration.
 
-  En el CI estos tests corren sobre una base limpia. El CI comprueba además que `src/lib/supabase/database.types.ts` coincide con lo que genera `supabase gen types`.
-- No hay tests de interfaz ni de extremo a extremo.
+  In CI these tests run on a clean database. CI also checks that `src/lib/supabase/database.types.ts` matches what `supabase gen types` generates.
+- There are no UI or end-to-end tests.
 
-## Desplegar tu propia instalación
+## Deploying your own instance
 
-Hacen falta un proyecto de Vercel y uno de Supabase. Lo que no es obvio:
+You need a Vercel project and a Supabase project. What is not obvious:
 
-- **Migraciones.** Se aplican con `supabase link` y `supabase db push`. Los detalles están en [`docs/MIGRACIONES.md`](docs/MIGRACIONES.md).
-- **Auth en el proyecto de Supabase.** `supabase/config.toml` solo vale en local, así que en el proyecto remoto hay que hacer tres cosas a mano:
-  1. activar el hook `custom_access_token_hook` en Authentication → Hooks;
-  2. poner el código de un solo uso a 6 dígitos;
-  3. añadir `https://<tu-dominio>/auth/callback` a las URL de redirección.
-- **Dominio y remitente.** Están fijados en el código:
-  - el dominio, en `PLATFORM_DOMAIN` (`src/lib/account-url.ts`);
-  - el remitente, en el `from` de `src/lib/resend.ts` y `src/lib/email-batch.ts`.
+- **Migrations.** Apply them with `supabase link` and `supabase db push`. The details are in [`docs/MIGRACIONES.md`](docs/MIGRACIONES.md) (in Spanish).
+- **Auth in the Supabase project.** `supabase/config.toml` only applies locally, so on the hosted project you have to do three things by hand:
+  1. enable the `custom_access_token_hook` in Authentication → Hooks;
+  2. set the one-time code to 6 digits;
+  3. add `https://<your-domain>/auth/callback` to the redirect URLs.
+- **Domain and sender.** They are hard-coded:
+  - the domain, in `PLATFORM_DOMAIN` (`src/lib/account-url.ts`);
+  - the sender, in the `from` of `src/lib/resend.ts` and `src/lib/email-batch.ts`.
 
-  Cámbialos por los tuyos. Para que cada negocio tenga su subdominio, apunta un dominio comodín (`*.tu-dominio`) a Vercel.
-- **Variables de entorno.** Son las de `.env.example`, y se definen en Vercel.
-- **Crons.** Están en `vercel.json` y llaman a `/api/cron/*` con `CRON_SECRET`.
-- **`/api/health`.** Responde 503 si la base va por detrás de la web. Para eso compara la versión de la base con `SCHEMA_EXPECTED` (`src/lib/schema-expected.ts`).
+  Replace them with your own. To give each business its own subdomain, point a wildcard domain (`*.your-domain`) at Vercel.
+- **Environment variables.** The ones in `.env.example`, set in Vercel.
+- **Crons.** They are in `vercel.json` and call `/api/cron/*` with `CRON_SECRET`.
+- **`/api/health`.** It returns 503 if the database is behind the web app. To know, it compares the database version with `SCHEMA_EXPECTED` (`src/lib/schema-expected.ts`).
 
-## Dónde está cada cosa
+## Where things are
 
-- `src/app/(app)/`: el panel del equipo.
-- `src/app/app/`: la app del cliente (PWA).
-- `src/app/api/`: las rutas de la API, entre ellas:
-  - `cron/*`, programadas en `vercel.json`;
+- `src/app/(app)/`: the team dashboard.
+- `src/app/app/`: the client app (PWA).
+- `src/app/api/`: the API routes, among them:
+  - `cron/*`, scheduled in `vercel.json`;
   - `stripe/webhook/<account>`.
-- `src/lib/`: lógica compartida. Los clientes de Supabase y los tipos generados están en `src/lib/supabase/`.
-- `supabase/migrations/`: el esquema, migración a migración.
-- `supabase/tests/`: los tests pgTAP.
+- `src/lib/`: shared logic. The Supabase clients and the generated types are in `src/lib/supabase/`.
+- `supabase/migrations/`: the schema, one migration at a time.
+- `supabase/tests/`: the pgTAP tests.
 - `.github/workflows/`:
-  - `ci.yml`: la app;
+  - `ci.yml`: the app;
   - `db-tests.yml`: pgTAP;
-  - `db-push.yml`: aplica migraciones, a mano y con aprobación;
-  - `post-deploy.yml`: comprueba la versión de la base después de desplegar.
+  - `db-push.yml`: applies migrations, by hand and with approval;
+  - `post-deploy.yml`: checks the database version after a deploy.
 
-## Contribuir
+## Contributing
 
-Los issues y las PR son bienvenidos. Antes de un cambio grande, abre un issue para hablarlo.
+Issues and pull requests are welcome. Before a big change, open an issue to talk about it.
 
-- **Lee [`AGENTS.md`](AGENTS.md).** La app Flutter habla directamente con esta misma base:
-  - si cambias o quitas una RPC, una columna o una política que la app usa, la rompes en silencio;
-  - una versión rota de la app tarda días en arreglarse, porque cada versión nueva pasa la revisión de la tienda.
+- **Read [`AGENTS.md`](AGENTS.md)** (in Spanish). The Flutter app talks directly to this same database:
+  - if you change or remove an RPC, a column or a policy the app uses, you break it silently;
+  - a broken app version takes days to fix, because every new version goes through store review.
 
-  Añadir es seguro; cambiar y quitar, no. Lo que usa la app está listado en `supabase/tests/09_contrato_movil_test.sql`.
-- **Migraciones.** Una nueva va en `supabase/migrations/` y sube `SCHEMA_EXPECTED`. Una migración ya aplicada no se edita nunca.
-- **`make check`** tiene que pasar, con 0 errores de lint.
-- **Agentes de IA.** [`CLAUDE.md`](CLAUDE.md) recoge las reglas para los agentes que trabajan en el repo.
+  Adding is safe; changing and removing are not. What the app uses is listed in `supabase/tests/09_contrato_movil_test.sql`.
+- **Migrations.** A new one goes in `supabase/migrations/` and bumps `SCHEMA_EXPECTED`. A migration that has been applied is never edited.
+- **`make check`** has to pass, with 0 lint errors.
+- **AI agents.** [`CLAUDE.md`](CLAUDE.md) (in Spanish) holds the rules for agents working on the repo.
 
-**Seguridad.** Si encuentras una vulnerabilidad, no abras un issue público: usa «Report a vulnerability» en la pestaña Security del repositorio.
+**Security.** If you find a vulnerability, do not open a public issue: use "Report a vulnerability" in the repository's Security tab.
 
-## Documentación
+## Documentation
 
-- [`docs/MIGRACIONES.md`](docs/MIGRACIONES.md): cómo se aplica una migración y cómo saber qué hay aplicado.
-- [`docs/PLAN-MULTITENANT.md`](docs/PLAN-MULTITENANT.md) y [`docs/AUDIT-RPCS-MULTITENANT.md`](docs/AUDIT-RPCS-MULTITENANT.md): cómo se pasó de una instalación por negocio a un solo despliegue para todos.
-- [`docs/BACKLOG.md`](docs/BACKLOG.md): funcionalidades hechas y pendientes.
+All in Spanish:
 
-## Licencia
+- [`docs/MIGRACIONES.md`](docs/MIGRACIONES.md): how a migration is applied and how to tell what has been applied.
+- [`docs/PLAN-MULTITENANT.md`](docs/PLAN-MULTITENANT.md) and [`docs/AUDIT-RPCS-MULTITENANT.md`](docs/AUDIT-RPCS-MULTITENANT.md): how it went from one installation per business to a single deployment for all of them.
+- [`docs/BACKLOG.md`](docs/BACKLOG.md): features done and pending.
 
-[AGPL-3.0](LICENSE). Puedes usar, estudiar, modificar y redistribuir el código. Si ofreces una versión modificada como servicio a otras personas, por ejemplo como web, tienes que darles también su código fuente, bajo la misma licencia.
+## License
+
+[AGPL-3.0](LICENSE). You can use, study, modify and redistribute the code. If you offer a modified version as a service to other people, for example as a website, you also have to give them its source code, under the same license.
