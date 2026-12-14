@@ -6,7 +6,7 @@
 // public.schema_version() de la base y responde 503 si la base va por detrás: así
 // un despliegue que necesita una migración sin aplicar se ve nada más salir.
 // Ver docs/MIGRACIONES.md.
-export const SCHEMA_EXPECTED = "20261214105227";
+export const SCHEMA_EXPECTED = "20261214170000";
 
 // al_dia y por_delante están bien: una base por delante es lo normal mientras una
 // migración ya aplicada espera a que se despliegue la web que la usa.
