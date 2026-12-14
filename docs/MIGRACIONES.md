@@ -18,7 +18,11 @@ aplica sola, ni desde un agente.
    - Sin marcar «aplicar», enseña qué entraría (dry run).
    - Marcando «aplicar», lo aplica.
    - Las dos ejecuciones esperan la aprobación de un revisor del entorno `produccion`.
+
+   Si el repo no puede tener ese entorno con revisores, aplícala a mano: ver
+   [Sin revisores: aplicar a mano](#sin-revisores-aplicar-a-mano).
 6. Mergea. Tras el despliegue, `post-deploy.yml` comprueba que la base no va por detrás.
+   - Si mergeas antes de aplicar, `/api/health` responde 503 hasta que se aplique.
 
 > **Aviso: el nombre del fichero tiene que coincidir con la versión registrada.** Hasta ahora
 > las migraciones se han aplicado con `apply_migration` desde el MCP de Supabase. Esa vía
@@ -56,7 +60,17 @@ aplica sola, ni desde un agente.
   - Llama a `/api/health` del despliegue y falla si responde 503 o no se puede comprobar.
   - No arregla nada: avisa de que la web desplegada espera una migración que no está.
 
-## Lo que hay que configurar en GitHub (no está hecho)
+## Lo que hay que configurar en GitHub
+
+> **Necesita un repo público o un plan de pago de GitHub** (Pro, Team o Enterprise). En un repo
+> privado de una cuenta gratuita, GitHub no deja:
+> - poner revisores obligatorios a un entorno (responde 422, por el plan);
+> - proteger ramas ni crear *rulesets* (responde 403, «Upgrade to GitHub Pro»), así que
+>   tampoco hay checks obligatorios en `main`.
+>
+> En ese caso **no crees el entorno `produccion`**. Sin revisores no hay testigo: cualquiera
+> con escritura en el repo, o un agente con tu sesión de `gh`, podría aplicar migraciones sin
+> que nadie lo apruebe. Aplica a mano, como se explica en la sección siguiente.
 
 Entorno **`produccion`** (Settings → Environments → New environment):
 - **Required reviewers**: tú, y quien deba ser testigo. Sin revisores, el workflow aplica sin
@@ -75,6 +89,30 @@ Secretos y variables **del repositorio**, para `post-deploy.yml`. Todos son opci
   la URL del despliegue. Se ve porque el job falla con 401 o 302.
 - Variable `HEALTH_BASE_URL` (p. ej. `https://enuno.app`): la otra salida para el mismo caso.
   Llama al dominio de producción en vez de a la URL del despliegue.
+
+## Sin revisores: aplicar a mano
+
+Si el repo no puede tener el entorno `produccion` con revisores (sección anterior), la
+migración la aplica a mano una persona desde su máquina, con el CLI de Supabase. El testigo es
+quien la lanza, así que deja constancia en el PR: quién la aplicó y cuándo.
+
+Desde la rama del PR, **antes** de mergear:
+
+```bash
+supabase link --project-ref <ref del pool>
+supabase db push --dry-run   # qué migraciones entrarían
+supabase db push             # las aplica
+```
+
+- Usa la misma versión del CLI que `db-tests.yml` (2.117.0): lo que se aplica es lo que se
+  probó.
+- `supabase db push` pide la contraseña de Postgres del proyecto, o la lee de
+  `SUPABASE_DB_PASSWORD`.
+- Registra la versión **del fichero**. A diferencia de `apply_migration` del MCP (ver el aviso
+  de arriba), no hay que renombrar nada después.
+- Después, comprueba que la base va al día con `/api/health` o con
+  `supabase migration list --linked` (ver [Saber qué hay aplicado](#saber-qué-hay-aplicado)).
+  Ya puedes mergear.
 
 ## Staging (opción, no creada)
 
