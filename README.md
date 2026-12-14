@@ -155,21 +155,104 @@ You need a Vercel project and a Supabase project. What is not obvious:
 - **Crons.** They are in `vercel.json` and call `/api/cron/*` with `CRON_SECRET`.
 - **`/api/health`.** It returns 503 if the database is behind the web app. To know, it compares the database version with `SCHEMA_EXPECTED` (`src/lib/schema-expected.ts`).
 
-## Where things are
+## Project structure
 
-- `src/app/(app)/`: the team dashboard.
-- `src/app/app/`: the client app (PWA).
-- `src/app/api/`: the API routes, among them:
-  - `cron/*`, scheduled in `vercel.json`;
-  - `stripe/webhook/<account>`.
-- `src/lib/`: shared logic. The Supabase clients and the generated types are in `src/lib/supabase/`.
-- `supabase/migrations/`: the schema, one migration at a time.
-- `supabase/tests/`: the pgTAP tests.
-- `.github/workflows/`:
-  - `ci.yml`: the app;
-  - `db-tests.yml`: pgTAP;
-  - `db-push.yml`: applies migrations, by hand and with approval;
-  - `post-deploy.yml`: checks the database version after a deploy.
+One Next.js app serves both the team dashboard and the client app. It runs on a Supabase database whose whole schema lives in this repository. Folder and route names are in Spanish: `clientes` is clients, `pago` is payment.
+
+```
+.
+├── src/
+│   ├── app/                 routes (Next.js App Router)
+│   │   ├── (app)/           team dashboard
+│   │   ├── app/             client app (PWA)
+│   │   ├── api/             API routes, crons and webhooks
+│   │   ├── login/, auth/    team sign-in
+│   │   └── agenda/, f/, pago/, …   public pages
+│   ├── components/          React components, all in one folder
+│   ├── lib/                 shared logic
+│   ├── proxy.ts             runs before every request
+│   └── instrumentation.ts   logs server errors as JSON
+├── supabase/
+│   ├── migrations/          the whole schema, one migration at a time
+│   ├── tests/               pgTAP tests
+│   ├── templates/           the sign-in email
+│   └── config.toml          local instance settings
+├── scripts/                 the test-*.mjs tests and the scripts that set up a business
+├── docs/                    documentation (in Spanish) and the screenshots above
+└── .github/workflows/       CI, database tests, migrations and the post-deploy check
+```
+
+At the root are:
+
+- `package.json`;
+- the `Makefile` (`make check`);
+- `vercel.json`, with the crons;
+- `.env.example`;
+- `AGENTS.md` and `CLAUDE.md`, the rules for AI coding agents.
+
+### `src/app`: the screens
+
+- **`(app)/`: the team dashboard,** one folder per section. Among them:
+  - `panel`, `leads`, `llamadas` (calls), `clientes`, `programas`, `biblioteca` (library), `nutricion`;
+  - `mensajes`, `reservas` (bookings), `finanzas`, `equipo` (team), `ajustes` (settings)…
+
+  The parentheses keep the folder out of the URL: the page is `/clientes`, not `/(app)/clientes`.
+- **`app/`: the client app,** under `/app`. It covers the week's training, `progreso`, `mensajes`, `nutricion`, `reservas`, `perfil`… A native Flutter app will replace it. That app lives in another repository and talks to the same database.
+- **`api/`:**
+  - `cron/*`, the scheduled jobs listed in `vercel.json`;
+  - the Stripe and Calendly webhooks, with a route per business (`stripe/webhook/[account]`);
+  - Google Calendar, public booking, AI (`ia/`) and push notifications;
+  - `health`, which compares the database version with the one the code expects.
+- **Public pages, with no sign-in:**
+  - booking (`agenda`), forms (`f`) and `onboarding`;
+  - payment (`pago`) and invoices (`facturas`);
+  - the legal pages and account deletion (`borrar-datos`).
+
+### `src/lib`: the logic that is not a screen
+
+- **`supabase/`:** the Supabase clients (browser, server and admin) and the types generated from the schema (`database.types.ts`).
+- **Many businesses, one deployment:** `branding.ts` works out the business and its brand from the host. `account-url.ts` builds each business's public URL.
+- **Integrations:**
+  - Stripe: `billing/` (the webhook) and `stripe.ts`;
+  - Google: `google.ts`;
+  - email: `resend.ts` and `email-batch.ts`;
+  - notifications: `push.ts`.
+- **Domain:** `training.ts`, `nutrition.ts`, `client-detail.ts`, `crm.ts`, `equipo.ts`…
+- **Configuration:**
+  - `env.ts` lists every environment variable and what turns off when an optional one is missing;
+  - `schema-expected.ts` holds the database version the code needs.
+
+### `src/proxy.ts`: before every request
+
+This file replaces `middleware` in Next.js 16. It does three things:
+
+1. It blocks writes to `/api/*` sent from another site (CSRF).
+2. It lets public routes through.
+3. On every other route, it checks the session and refreshes it.
+
+Its rules are in `src/lib/proxy-rules.ts`, so `scripts/test-proxy.mjs` can test them without starting anything.
+
+### `supabase/`: half of the system
+
+Much of the logic is SQL in the migrations, not TypeScript:
+
+- the RPC functions;
+- the triggers;
+- the RLS policies that keep businesses apart.
+
+That way the web and the mobile app follow the same rules. The pgTAP tests check it. Two examples:
+
+- `00_tenant_structure_test.sql` checks isolation between businesses.
+- `09_contrato_movil_test.sql` covers what the mobile app relies on.
+
+### A request, end to end
+
+1. Someone opens `/clientes` on their business's domain.
+2. `proxy.ts` checks their session and refreshes it.
+3. The page in `src/app/(app)/clientes/` queries Supabase with that session.
+4. The active business travels in the JWT, and RLS returns only that business's rows.
+
+The code does not have to remember to filter by business: the database keeps businesses apart.
 
 ## Contributing
 
