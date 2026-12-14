@@ -1,0 +1,9 @@
+{
+  "crons": [
+    { "path": "/api/cron/recordatorios", "schedule": "0 5 * * *" },
+    { "path": "/api/cron/riesgo", "schedule": "30 5 * * *" },
+    { "path": "/api/cron/logros", "schedule": "45 5 * * *" },
+    { "path": "/api/cron/mensajes", "schedule": "0 7 * * *" },
+    { "path": "/api/cron/sesiones", "schedule": "0 * * * *" }
+  ]
+}

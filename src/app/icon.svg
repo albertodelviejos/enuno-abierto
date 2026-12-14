@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="enuno favicon">
+  <rect width="512" height="512" rx="115" fill="#326cf5"/>
+  <g stroke="#ffffff" stroke-width="18" stroke-linecap="round">
+    <line x1="256" y1="256" x2="256" y2="128"/><line x1="256" y1="256" x2="377.7" y2="216.4"/><line x1="256" y1="256" x2="331.2" y2="359.5"/><line x1="256" y1="256" x2="180.8" y2="359.5"/><line x1="256" y1="256" x2="134.3" y2="216.4"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="256" cy="128" r="23"/><circle cx="377.7" cy="216.4" r="23"/><circle cx="331.2" cy="359.5" r="23"/><circle cx="180.8" cy="359.5" r="23"/><circle cx="134.3" cy="216.4" r="23"/>
+    <circle cx="256" cy="256" r="44"/>
+  </g>
+</svg>

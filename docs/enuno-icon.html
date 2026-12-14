@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>enuno · icono — conceptos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#0e0e11; color:#e7e5e4; font-family:"Plus Jakarta Sans",system-ui,sans-serif; padding:44px 32px 90px; -webkit-font-smoothing:antialiased; }
+  .head { max-width:1180px; margin:0 auto 34px; }
+  .head h1 { font-family:"Fraunces",serif; font-weight:600; font-size:28px; letter-spacing:-.01em; }
+  .head p { color:#a1a1aa; margin-top:8px; font-size:14.5px; max-width:760px; line-height:1.55; }
+  .concept { max-width:1180px; margin:0 auto 26px; background:#16161c; border:1px solid #24242c; border-radius:20px; overflow:hidden; }
+  .concept > h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:#a1a1aa; padding:15px 22px; background:#1b1b22; border-bottom:1px solid #24242c; }
+  .concept > h2 b { color:#f4f4f5; font-weight:700; text-transform:none; letter-spacing:normal; font-size:15px; margin-right:8px; }
+  .rows { display:flex; flex-wrap:wrap; gap:26px; padding:26px 22px; align-items:flex-end; }
+  .cell { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .cap { font-size:11.5px; color:#8b8d98; text-align:center; }
+
+  /* app-icon squircle */
+  .ico { border-radius:22.37%; display:grid; place-items:center; overflow:hidden; }
+  .ico.big { width:128px; height:128px; box-shadow:0 14px 30px -10px rgba(0,0,0,.6); }
+  .ico svg, .ico .glyph { width:58%; height:58%; }
+
+  /* palettes */
+  .warm  { background:#C05B3B; --ink:#FAF7F2; }
+  .warm-soft { background:#FAF7F2; --ink:#C05B3B; border:1px solid #ece4da; }
+  .pro   { background:#14141C; --ink:#7C5CFF; }
+  .pro-flat { background:#7C5CFF; --ink:#ffffff; }
+
+  .glyph { color:var(--ink); display:grid; place-items:center; line-height:1; }
+  svg { color:var(--ink); display:block; }
+
+  /* letter monogram */
+  .mono { font-weight:700; }
+  .mono.frau { font-family:"Fraunces",serif; font-weight:600; }
+  .mono.jak  { font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; letter-spacing:-.04em; }
+
+  /* size ramp */
+  .ramp { display:flex; align-items:flex-end; gap:16px; }
+  .ramp .ico.s48 { width:48px; height:48px; }
+  .ramp .ico.s32 { width:32px; height:32px; }
+  .ramp .ico.s16 { width:16px; height:16px; }
+  .ramp .ico.s48 svg, .ramp .ico.s48 .glyph { width:60%; height:60%; }
+  .ramp .ico.s32 svg, .ramp .ico.s32 .glyph { width:60%; height:60%; }
+  .ramp .ico.s16 { border-radius:26%; }
+  .ramp .ico.s16 svg, .ramp .ico.s16 .glyph { width:64%; height:64%; }
+  .divider { width:1px; align-self:stretch; background:#24242c; margin:0 4px; }
+  .note { font-size:12px; color:#8b8d98; padding:0 22px 20px; line-height:1.5; }
+  .note b { color:#e7e5e4; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>enuno · icono — conceptos</h1>
+    <p>Dos ideas de marca, cada una como app-icon real en paleta cálida (terracota) y pro (morado sobre grafito), más la versión mark sobre claro y una rampa de tamaños hasta 16&nbsp;px (favicon) para verificar legibilidad.</p>
+  </div>
+
+  <!-- ============ CONCEPTO 1: CONVERGENCIA ============ -->
+  <div class="concept">
+    <h2><b>Concepto 1 · Convergencia</b> “todo en uno” — flujos que se unen en un punto</h2>
+    <div class="rows">
+      <div class="cell"><div class="ico big warm"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M150 176 Q300 186 322 240"/><path d="M138 256 H322"/><path d="M150 336 Q300 326 322 272"/><circle cx="352" cy="256" r="42" fill="currentColor" stroke="none"/></svg></div><div class="cap">Terracota</div></div>
+      <div class="cell"><div class="ico big pro"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M150 176 Q300 186 322 240"/><path d="M138 256 H322"/><path d="M150 336 Q300 326 322 272"/><circle cx="352" cy="256" r="42" fill="currentColor" stroke="none"/></svg></div><div class="cap">Pro / oscuro</div></div>
+      <div class="cell"><div class="ico big pro-flat"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M150 176 Q300 186 322 240"/><path d="M138 256 H322"/><path d="M150 336 Q300 326 322 272"/><circle cx="352" cy="256" r="42" fill="currentColor" stroke="none"/></svg></div><div class="cap">Morado plano</div></div>
+      <div class="cell"><div class="ico big warm-soft"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M150 176 Q300 186 322 240"/><path d="M138 256 H322"/><path d="M150 336 Q300 326 322 272"/><circle cx="352" cy="256" r="42" fill="currentColor" stroke="none"/></svg></div><div class="cap">Mark sobre claro</div></div>
+      <div class="divider"></div>
+      <div class="cell"><div class="ramp">
+        <div class="ico s48 warm"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round"><path d="M150 176 Q300 186 322 240"/><path d="M138 256 H322"/><path d="M150 336 Q300 326 322 272"/><circle cx="352" cy="256" r="42" fill="currentColor" stroke="none"/></svg></div>
+        <div class="ico s32 warm"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="52" stroke-linecap="round"><path d="M150 176 Q300 186 322 240"/><path d="M138 256 H322"/><path d="M150 336 Q300 326 322 272"/><circle cx="352" cy="256" r="44" fill="currentColor" stroke="none"/></svg></div>
+        <div class="ico s16 warm"><svg viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="60" stroke-linecap="round"><path d="M158 180 Q300 190 320 244"/><path d="M150 256 H320"/><path d="M158 332 Q300 322 320 268"/><circle cx="348" cy="256" r="48" fill="currentColor" stroke="none"/></svg></div>
+      </div><div class="cap">48 · 32 · 16 px</div></div>
+    </div>
+    <p class="note"><b>Lectura:</b> ownable y cuenta la historia (5 herramientas → 1 panel). Aguanta a 16&nbsp;px engrosando el trazo. Neutro de género y válido en las dos temperaturas.</p>
+  </div>
+
+  <!-- ============ CONCEPTO 2: MONOGRAMA e (Fraunces) ============ -->
+  <div class="concept">
+    <h2><b>Concepto 2 · Monograma “e”</b> tipografía Fraunces (cálida, editorial)</h2>
+    <div class="rows">
+      <div class="cell"><div class="ico big warm"><div class="glyph mono frau" style="font-size:82px">e</div></div><div class="cap">Terracota</div></div>
+      <div class="cell"><div class="ico big pro"><div class="glyph mono frau" style="font-size:82px">e</div></div><div class="cap">Pro / oscuro</div></div>
+      <div class="cell"><div class="ico big pro-flat"><div class="glyph mono frau" style="font-size:82px">e</div></div><div class="cap">Morado plano</div></div>
+      <div class="cell"><div class="ico big warm-soft"><div class="glyph mono frau" style="font-size:82px">e</div></div><div class="cap">Mark sobre claro</div></div>
+      <div class="divider"></div>
+      <div class="cell"><div class="ramp">
+        <div class="ico s48 warm"><div class="glyph mono frau" style="font-size:32px">e</div></div>
+        <div class="ico s32 warm"><div class="glyph mono frau" style="font-size:21px">e</div></div>
+        <div class="ico s16 warm"><div class="glyph mono frau" style="font-size:11px">e</div></div>
+      </div><div class="cap">48 · 32 · 16 px</div></div>
+    </div>
+    <p class="note"><b>Lectura:</b> cálido y con carácter “de revista”. Encaja perfecto con la Dirección A. Riesgo: la serif pierde algo de nitidez a 16&nbsp;px.</p>
+  </div>
+
+  <!-- ============ CONCEPTO 3: MONOGRAMA e (Plus Jakarta) ============ -->
+  <div class="concept">
+    <h2><b>Concepto 3 · Monograma “e”</b> tipografía Plus Jakarta (geométrica, pro)</h2>
+    <div class="rows">
+      <div class="cell"><div class="ico big warm"><div class="glyph mono jak" style="font-size:86px">e</div></div><div class="cap">Terracota</div></div>
+      <div class="cell"><div class="ico big pro"><div class="glyph mono jak" style="font-size:86px">e</div></div><div class="cap">Pro / oscuro</div></div>
+      <div class="cell"><div class="ico big pro-flat"><div class="glyph mono jak" style="font-size:86px">e</div></div><div class="cap">Morado plano</div></div>
+      <div class="cell"><div class="ico big warm-soft"><div class="glyph mono jak" style="font-size:86px">e</div></div><div class="cap">Mark sobre claro</div></div>
+      <div class="divider"></div>
+      <div class="cell"><div class="ramp">
+        <div class="ico s48 warm"><div class="glyph mono jak" style="font-size:34px">e</div></div>
+        <div class="ico s32 warm"><div class="glyph mono jak" style="font-size:23px">e</div></div>
+        <div class="ico s16 warm"><div class="glyph mono jak" style="font-size:12px">e</div></div>
+      </div><div class="cap">48 · 32 · 16 px</div></div>
+    </div>
+    <p class="note"><b>Lectura:</b> más “producto/tech”, nítido y sólido a cualquier tamaño. Encaja con la vía Kraken Pro. La más segura como app-icon puro.</p>
+  </div>
+</body>
+</html>

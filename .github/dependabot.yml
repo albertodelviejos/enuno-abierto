@@ -1,0 +1,55 @@
+# Actualizaciones de dependencias (auditoría Q3). Una vez por semana, y las menores y los
+# parches en UNA sola PR por ecosistema, para que no haya una PR por paquete.
+#
+# Una PR de Dependabot pasa por ci.yml como cualquier otra (tsc, lint, tests y build), pero
+# un push a main despliega a todos los negocios: se mergea a mano y mirando el preview.
+#
+# Las majors llegan en su propia PR, fuera del grupo, y se suben probando a mano lo que
+# tocan (la de @anthropic-ai/sdk, 0.x → 1.x, toca la IA).
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Madrid
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      menores-y-parches:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Node está fijado a la major 24 con `engines.node` en package.json, que es lo que
+      # usan ci.yml y Vercel: los tipos tienen que ser los de esa major. Se suben a mano,
+      # en la misma PR que cambia `engines`.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+      # TypeScript 7 (el compilador nativo) no trae la API de JavaScript: con ella falla
+      # `npm ci` (conflicto de peers con typescript-eslint), se rompe el lint y 17 de los 18
+      # scripts/test-*.mjs, que transpilan con `ts.transpileModule`. Se sube a mano cuando
+      # typescript-eslint y eslint-config-next lo admitan y los tests no dependan de esa API.
+      - dependency-name: "typescript"
+        update-types:
+          - version-update:semver-major
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: ci
+    groups:
+      menores-y-parches:
+        update-types:
+          - minor
+          - patch

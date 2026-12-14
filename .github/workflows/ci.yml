@@ -1,0 +1,71 @@
+name: CI de la app
+
+# Hasta diciembre de 2026 el único workflow era db-tests.yml, que solo corre con cambios en
+# supabase/**: nada comprobaba el código de la app, y Next 16 ya no pasa el lint al
+# construir. Un push a main despliega a todos los negocios a la vez, así que esto corre en
+# cada PR y en cada push a main, sin filtro de rutas.
+#
+# No se pisa con db-tests.yml: es otro workflow (nombre, job y grupo de concurrencia
+# propios), no levanta Supabase ni necesita secretos. En una PR que toca supabase/** corren
+# los dos en paralelo, cada uno en su runner.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Un push nuevo a una PR cancela la ejecución anterior de ESTE workflow (el grupo lleva su
+# nombre, así que nunca cancela db-tests.yml). En main no se cancela: cada commit que se
+# despliega se queda con su resultado.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Typecheck, lint, tests y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # La versión sale de `engines.node` en package.json (hoy "24.x"), el mismo campo que
+      # usa Vercel para construir y para las funciones: manda sobre el desplegable del panel.
+      # Así CI y producción no se separan, y subir de major se decide en una PR. Hasta
+      # diciembre de 2026 aquí ponía 20 a mano mientras Vercel ya iba con 24.
+      - name: Instalar Node (engines de package.json)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      # Todos los scripts/test-*.mjs (glob en package.json): harnesses con mocks, sin base
+      # de datos ni red. Uno nuevo entra solo si sigue ese nombre.
+      - name: Tests
+        run: npm test
+
+      # Hoy el build pasa sin ninguna variable de entorno: ninguna página que se prerenderiza
+      # crea un cliente de Supabase. Se definen con valores de relleno las dos obligatorias
+      # que van al navegador (`publicEnv` en src/lib/env-public.ts, que lanza si faltan) para
+      # que el bundle se construya como en producción. Las demás NEXT_PUBLIC_* (VAPID, Turnstile, Meta Pixel)
+      # son opcionales y el código comprueba si existen: sin ellas se construye la rama
+      # «desactivado», que también es válida. Nada de esto es un secreto real.
+      - name: Build
+        run: npx next build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          NEXT_TELEMETRY_DISABLED: 1

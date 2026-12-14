@@ -1,0 +1,414 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ═══════════════════════════════════════════════════════════════
+   Design system — dos capas, no las mezcles.
+
+   --brand-*  primitiva, derivada de la semilla. Solo se regenera.
+   --role-*   intención (canvas, action, halo…). Construye contra esta.
+
+   Fuente: Open Design «ds-design-system-inspired-by-kraken», tokens
+   medidos sobre hubfit.com. Los alias de compatibilidad al final
+   (--background, --accent…) mantienen vivas las ~900 utilidades que
+   ya usaban el sistema anterior.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ---- primitiva ---- */
+  --brand-color-primary: #2051f1;
+  --brand-color-primary-bg: #f4f6fe;
+  --brand-color-primary-bg-hover: #c4daff;
+  --brand-color-primary-border: #9cbdff;
+  --brand-color-primary-border-hover: #739dff;
+  --brand-color-primary-hover: #1639a9;
+  --brand-color-primary-active: #0520a6;
+  --brand-color-primary-text: #001180;
+  --brand-color-success: #22c55e;
+  --brand-color-warning: #f59e0b;
+  --brand-color-error: #ef4444;
+  --brand-font-family: Satoshi, "SF Pro Display", system-ui, -apple-system,
+    "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --brand-font-family-code: ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* ---- rol: superficies ---- */
+  --role-canvas: #fafafa;
+  --role-surface: #ffffff;
+  --role-surface-sunken: #f5f5f5;
+  --role-surface-hover: #fafafa;
+  --role-surface-selected: #f4f6fe;
+  --role-overlay-scrim: rgba(23, 23, 23, 0.55);
+
+  /* ---- rol: texto ---- */
+  --role-text: #171717;
+  --role-text-body: #4d4d4d;
+  --role-text-muted: #737373;
+  --role-text-faint: #a3a3a3;
+  --role-text-on-solid: #ffffff;
+
+  /* ---- rol: líneas ---- */
+  --role-line: #ebebeb;
+  --role-line-strong: #e5e5e5;
+  --role-line-contrast: #a3a3a3;
+  --role-line-guide: #e5e7ec;
+
+  /* ---- rol: acción (negra) y acento (azul) ---- */
+  --role-action: #000000;
+  --role-action-hover: #262626;
+  --role-action-ink: #ffffff;
+  --role-accent: #2051f1;
+  --role-accent-hover: #1639a9;
+  --role-accent-active: #0520a6;
+  --role-accent-wash: #f4f6fe;
+  --role-accent-ink: #001180;
+
+  /* ---- rol: estados (wash + ink + borde, nunca relleno saturado) ---- */
+  --role-success: #22c55e;
+  --role-success-wash: #f0fff3;
+  --role-success-ink: #025227;
+  --role-warning: #f59e0b;
+  --role-warning-wash: #fffae6;
+  --role-warning-ink: #824500;
+  --role-danger: #ef4444;
+  --role-danger-wash: #fff2f0;
+  --role-danger-ink: #7d101b;
+
+  /* ---- rol: elevación — anillos, no sombras ---- */
+  --role-ring-hairline: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --role-ring-hairline-strong: 0 0 0 1px rgba(0, 0, 0, 0.16);
+  --role-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --role-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --role-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --role-halo: 0 0 0 4px #e5e5e5;
+  --role-halo-quiet: 0 0 0 4px #f5f5f5;
+  --role-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #2051f1;
+
+  /* ---- rol: geometría, ritmo, motion ---- */
+  --role-radius-xs: 4px;
+  --role-radius-sm: 6px;
+  --role-radius-md: 8px;
+  --role-radius-button: 10px;
+  --role-radius-card: 12px;
+  --role-radius-bento: 16px;
+  --role-radius-frame: 20px;
+  --role-radius-pill: 999px;
+  --role-control-sm: 32px;
+  --role-control-md: 36px;
+  --role-control-lg: 38px;
+  --role-space-1: 4px;
+  --role-space-2: 8px;
+  --role-space-3: 12px;
+  --role-space-4: 16px;
+  --role-space-5: 20px;
+  --role-space-6: 24px;
+  --role-space-8: 32px;
+  --role-space-10: 40px;
+  --role-gap-inline: 6px;
+  --role-duration: 150ms;
+  --role-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --role-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --role-tracking-display: -0.025em;
+  --role-tracking-eyebrow: 0.05em;
+  --role-leading-tight: 1.25;
+  --role-leading-body: 1.625;
+}
+
+.dark {
+  --brand-color-primary: #4570e8;
+  --brand-color-primary-hover: #6e96f3;
+  --brand-color-primary-text: #c0d6fa;
+  --brand-color-success: #40be6a;
+  --brand-color-warning: #e8aa30;
+  --brand-color-error: #e56a66;
+
+  --role-canvas: #141414;
+  --role-surface: #1d1d1d;
+  --role-surface-sunken: #272727;
+  --role-surface-hover: #272727;
+  --role-surface-selected: #12162a;
+  --role-overlay-scrim: rgba(0, 0, 0, 0.65);
+
+  --role-text: #dcdcdc;
+  --role-text-body: #adadad;
+  --role-text-muted: #8c8c8c;
+  --role-text-faint: #4f4f4f;
+  --role-text-on-solid: #141414;
+
+  --role-line: #303030;
+  --role-line-strong: #3e3e3e;
+  --role-line-contrast: #7e7e7e;
+  --role-line-guide: #303030;
+
+  --role-action: #f5f5f5;
+  --role-action-hover: #ffffff;
+  --role-action-ink: #141414;
+  --role-accent: #6e96f3;
+  --role-accent-hover: #98b8f8;
+  --role-accent-active: #c0d6fa;
+  --role-accent-wash: #12162a;
+  --role-accent-ink: #c0d6fa;
+
+  --role-success: #40be6a;
+  --role-success-wash: #12231a;
+  --role-success-ink: #94e5a9;
+  --role-warning: #e8aa30;
+  --role-warning-wash: #2a1f11;
+  --role-warning-ink: #f8d882;
+  --role-danger: #e56a66;
+  --role-danger-wash: #291517;
+  --role-danger-ink: #f8c3bd;
+
+  --role-ring-hairline: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --role-ring-hairline-strong: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  --role-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --role-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --role-shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --role-halo: 0 0 0 4px #303030;
+  --role-halo-quiet: 0 0 0 4px #272727;
+  --role-focus-ring: 0 0 0 2px #141414, 0 0 0 4px #6e96f3;
+}
+
+/* ---- Alias de compatibilidad ----------------------------------
+   Los nombres del sistema anterior siguen existiendo, pero ahora
+   apuntan al rol equivalente. Así `bg-background`, `border-border`
+   y compañía adoptan el design system sin tocar el componente.
+   ponytail: alias en vez de un sed sobre 177 ficheros. Se pueden
+   retirar cuando ya no queden usos. */
+:root,
+.dark {
+  --background: var(--role-surface);
+  --foreground: var(--role-text);
+  --surface: var(--role-surface-sunken);
+  --border: var(--role-line);
+  --accent: var(--role-accent);
+  --accent-strong: var(--role-accent-hover);
+  --accent-soft: var(--role-accent-wash);
+}
+
+@theme inline {
+  /* compatibilidad */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+
+  /* superficies */
+  --color-canvas: var(--role-canvas);
+  --color-card: var(--role-surface);
+  --color-sunken: var(--role-surface-sunken);
+  --color-hovered: var(--role-surface-hover);
+  --color-selected: var(--role-surface-selected);
+
+  /* texto */
+  --color-body: var(--role-text-body);
+  --color-muted: var(--role-text-muted);
+  --color-faint: var(--role-text-faint);
+  --color-on-solid: var(--role-text-on-solid);
+
+  /* líneas */
+  --color-line: var(--role-line);
+  --color-line-strong: var(--role-line-strong);
+  --color-line-contrast: var(--role-line-contrast);
+
+  /* acción negra — el CTA del sistema */
+  --color-action: var(--role-action);
+  --color-action-hover: var(--role-action-hover);
+  --color-action-ink: var(--role-action-ink);
+
+  /* acento azul — enlaces, foco, highlight */
+  --color-accent-wash: var(--role-accent-wash);
+  --color-accent-ink: var(--role-accent-ink);
+
+  /* estados */
+  --color-success: var(--role-success);
+  --color-success-wash: var(--role-success-wash);
+  --color-success-ink: var(--role-success-ink);
+  --color-warning: var(--role-warning);
+  --color-warning-wash: var(--role-warning-wash);
+  --color-warning-ink: var(--role-warning-ink);
+  --color-danger: var(--role-danger);
+  --color-danger-wash: var(--role-danger-wash);
+  --color-danger-ink: var(--role-danger-ink);
+
+  /* geometría — la base sigue siendo 8px (rounded-lg) */
+  --radius-button: var(--role-radius-button);
+  --radius-card: var(--role-radius-card);
+  --radius-bento: var(--role-radius-bento);
+  --radius-frame: var(--role-radius-frame);
+
+  /* elevación — el sistema solo tiene estas tres */
+  --shadow-xs: var(--role-shadow-xs);
+  --shadow-sm: var(--role-shadow-sm);
+  --shadow-overlay: var(--role-shadow-overlay);
+
+  --font-sans: var(--brand-font-family);
+  --font-mono: var(--brand-font-family-code);
+}
+
+/* El sistema separa planos con hairlines y anillos, no con sombras. */
+@utility ring-hairline {
+  box-shadow: var(--role-ring-hairline);
+}
+@utility ring-hairline-strong {
+  box-shadow: var(--role-ring-hairline-strong);
+}
+
+/* scroll suave en anclajes solo si el usuario no pide movimiento reducido */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--role-canvas);
+  color: var(--foreground);
+  font-family: var(--brand-font-family);
+}
+
+/* Titulares: el sistema los quiere apretados. */
+:is(h1, h2, h3) {
+  letter-spacing: var(--role-tracking-display);
+  line-height: var(--role-leading-tight);
+}
+
+/* Foco accesible de marca en todo lo enfocable, no solo en los campos.
+   Regla 3 del sistema: `outline: none` sin sustituto es un fallo. */
+:is(a, button, input, textarea, select, summary, [role="button"], [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--role-focus-ring);
+}
+
+/* Campo de formulario: borde en reposo, contraste en hover, acento al foco.
+   36px es la altura de control del sistema; min-height no encoge nada que ya
+   sea mayor, así que los campos grandes se quedan como están. */
+:is(input, textarea, select) {
+  border-color: var(--role-line-strong);
+}
+:is(
+    input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="hidden"]
+      ),
+    select
+  ) {
+  min-height: var(--role-control-md);
+}
+:is(input, textarea, select):hover:not(:disabled, :focus) {
+  border-color: var(--role-line-contrast);
+}
+:is(input, textarea, select):focus-visible {
+  border-color: var(--role-accent);
+}
+::placeholder {
+  color: var(--role-text-faint);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--role-accent);
+}
+
+/* Tabla del back-office: cabecera de etiqueta de columna (11px/500 con
+   tracking-eyebrow) y hover de fila. Fuera del panel no aplica: las facturas
+   y las hojas de impresión son documentos, no listados operativos. */
+.panel thead th {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--role-tracking-eyebrow);
+  color: var(--role-text-muted);
+}
+.panel tbody tr:hover {
+  background: var(--role-surface-hover);
+}
+
+/* El azul es señal de navegación: los enlaces de prosa lo llevan. */
+:is(p, li) > a:not([class*="bg-"]):not([class*="text-"]) {
+  color: var(--role-accent);
+}
+:is(p, li) > a:not([class*="bg-"]):not([class*="text-"]):hover {
+  color: var(--role-accent-hover);
+  text-decoration: underline;
+}
+
+/* Botón de acción: el hover mueve fondo y texto en la misma regla (regla 2). */
+:is(button, a).bg-action:hover:not(:disabled) {
+  background: var(--role-action-hover);
+  color: var(--role-action-ink);
+}
+:is(button, a).bg-accent:hover:not(:disabled) {
+  background: var(--role-accent-hover);
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---- Motion: un solo gesto. Se anima color y anillo, nunca transform.
+   Todo neutralizado bajo prefers-reduced-motion. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, summary, input, textarea, select, [role="button"]) {
+    transition: color var(--role-duration) var(--role-ease),
+      background-color var(--role-duration) var(--role-ease),
+      border-color var(--role-duration) var(--role-ease),
+      box-shadow var(--role-duration) var(--role-ease);
+  }
+
+  /* El halo: anillo de 4px al hacer hover sobre un control. El único
+     gesto visual del sistema — sin desplazamiento ni cambio de tamaño. */
+  :is(button, [role="button"], select):hover:not(:disabled) {
+    box-shadow: var(--role-halo);
+  }
+  :is(button, [role="button"], select):focus-visible {
+    box-shadow: var(--role-focus-ring);
+  }
+
+  /* Reveal de entrada (marketing + app del cliente) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s var(--role-ease-out),
+      transform 0.5s var(--role-ease-out);
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Hover de tarjeta clicable: fondo, no elevación (regla 7). */
+  .lift {
+    transition: background-color var(--role-duration) var(--role-ease),
+      border-color var(--role-duration) var(--role-ease);
+  }
+  .lift:hover {
+    background: var(--role-surface-hover);
+    border-color: var(--role-line-strong);
+  }
+}
+
+/* Baseline de accesibilidad: quien pide menos movimiento, no ve ninguno */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

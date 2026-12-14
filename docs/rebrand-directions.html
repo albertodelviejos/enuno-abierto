@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>enuno · rebranding — 3 direcciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --page-bg: #0e0e11;
+    --page-fg: #e7e5e4;
+    --page-muted: #a1a1aa;
+  }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    background: var(--page-bg);
+    color: var(--page-fg);
+    font-family: "Inter", system-ui, sans-serif;
+    padding: 48px 32px 96px;
+  }
+  .head { max-width: 1240px; margin: 0 auto 40px; }
+  .head h1 { font-family: "Fraunces", serif; font-weight: 600; font-size: 30px; letter-spacing: -.01em; }
+  .head p { color: var(--page-muted); margin-top: 8px; max-width: 720px; font-size: 15px; line-height: 1.55; }
+  .grid {
+    max-width: 1240px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+  }
+  @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ---- panel shell ---- */
+  .panel {
+    border-radius: 22px; overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.55);
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+  }
+  .panel .label {
+    padding: 14px 18px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    font-weight: 700; color: var(--page-muted); background: #17171b; font-family: "Inter", sans-serif;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .panel .label b { color: var(--page-fg); font-weight: 700; letter-spacing: normal; text-transform: none; font-size: 13px; }
+  .app { padding: 22px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ---- wordmark ---- */
+  .brandbar { display: flex; align-items: center; gap: 11px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: var(--mark-radius);
+    background: var(--accent); color: var(--on-accent);
+    display: grid; place-items: center; font-weight: 800; font-size: 17px;
+    font-family: var(--display);
+  }
+  .word { font-family: var(--display); font-weight: var(--word-weight); font-size: 22px; letter-spacing: var(--word-tracking); color: var(--fg); }
+  .word span { color: var(--accent); }
+
+  /* ---- sidebar nav ---- */
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav a {
+    display: flex; align-items: center; gap: 11px; padding: 9px 12px;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; color: var(--muted-fg);
+    text-decoration: none;
+  }
+  .nav a .ic { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.75; }
+  .nav a.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+
+  /* ---- card ---- */
+  .card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--card); padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: var(--card-shadow);
+  }
+  .card h2 { font-size: 12px; font-weight: 600; color: var(--muted-fg); letter-spacing: .02em; }
+  .cardtitle { font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--fg); }
+  .cardtitle small { font-family: var(--body); font-weight: 400; font-size: 13px; color: var(--muted-fg); display: block; margin-top: 2px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field span { font-size: 12.5px; color: var(--muted-fg); }
+  .field .inp {
+    border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--input);
+    padding: 9px 11px; font-size: 13.5px; color: var(--fg); font-family: var(--body);
+  }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ---- badges & buttons ---- */
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .chip.ok  { background: var(--ok-bg); color: var(--ok-fg); }
+  .chip.warn{ background: var(--warn-bg); color: var(--warn-fg); }
+  .btn {
+    border: none; cursor: pointer; font-family: var(--body); font-weight: 600; font-size: 14px;
+    padding: 10px 18px; border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent);
+    box-shadow: var(--btn-shadow); transition: filter .15s ease;
+  }
+  .btn:hover { filter: brightness(.94); }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--border); box-shadow: none; }
+
+  /* ---- agenda row ---- */
+  .agenda { display: flex; flex-direction: column; gap: 8px; }
+  .appt {
+    display: flex; align-items: center; gap: 12px; padding: 11px 13px;
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm); background: var(--card);
+  }
+  .appt .time { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; color: var(--fg); min-width: 42px; }
+  .appt .who { font-size: 13.5px; font-weight: 500; color: var(--fg); }
+  .appt .who small { display: block; color: var(--muted-fg); font-weight: 400; font-size: 12px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink);
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+
+  .swatches { display: flex; gap: 6px; margin-top: 2px; }
+  .sw { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); }
+  .note { font-size: 11.5px; color: var(--page-muted); font-family: "Inter", sans-serif; padding: 0 22px 20px; }
+  .note b { color: var(--page-fg); }
+
+  /* ============ DIRECTION D — Kraken Pro (dark pro terminal) ============ */
+  .kraken-wrap { max-width: 1240px; margin: 44px auto 0; }
+  .kraken-wrap > .caption { color: var(--page-muted); font-size: 14px; margin: 0 0 16px; font-family: "Inter", sans-serif; line-height: 1.5; }
+  .kraken-wrap > .caption b { color: var(--page-fg); font-family: "Plus Jakarta Sans", sans-serif; }
+  .kraken {
+    --display: "Plus Jakarta Sans", sans-serif; --body: "Inter", sans-serif;
+    --bg: #0E0F14; --sidebar: #111219; --card: #1A1B23;
+    --fg: #EAEAF0; --muted-fg: #8B8D98; --border: #262833; --input: #1B1D26;
+    --accent: #7C5CFF; --accent-ink: #B9A8FF; --accent-soft: rgba(124,92,255,.14);
+    --pos: #16C784; --neg: #EA3943;
+    background: var(--bg); border-radius: 16px; overflow: hidden; color: var(--fg);
+    font-family: var(--body); border: 1px solid var(--border);
+    display: grid; grid-template-columns: 210px 1fr;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+  }
+  .kraken .side { background: var(--sidebar); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; gap: 22px; }
+  .kraken .kbrand { display: flex; align-items: center; gap: 10px; }
+  .kraken .kmark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-family: var(--display); }
+  .kraken .kword { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: -.03em; }
+  .kraken .kword span { color: var(--accent-ink); }
+  .kraken .knav { display: flex; flex-direction: column; gap: 2px; }
+  .kraken .knav a { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 8px; font-size: 13.5px; color: var(--muted-fg); text-decoration: none; font-weight: 500; }
+  .kraken .knav a svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.75; }
+  .kraken .knav a.on { background: var(--accent-soft); color: #fff; box-shadow: inset 2px 0 0 var(--accent); }
+  .kraken .main { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .kraken .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .kraken .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kraken .stat .k { font-size: 11px; color: var(--muted-fg); text-transform: uppercase; letter-spacing: .07em; }
+  .kraken .stat .v { font-size: 21px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .kraken .stat .d { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kraken .stat .d.up { color: var(--pos); }
+  .kraken .stat .d.down { color: var(--neg); }
+  .kraken .cols { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
+  .kraken .kcard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .kraken .kcard h3 { font-size: 11px; color: var(--muted-fg); text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+  .kraken .ktitle { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+  .kraken .ktitle small { display: block; font-family: var(--body); font-weight: 400; font-size: 12.5px; color: var(--muted-fg); margin-top: 3px; }
+  .kraken .kfield { display: flex; flex-direction: column; gap: 5px; }
+  .kraken .kfield span { font-size: 12px; color: var(--muted-fg); }
+  .kraken .kinp { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13px; color: var(--fg); }
+  .kraken .ktwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kraken .kbtn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 13.5px; cursor: pointer; font-family: var(--body); }
+  .kraken .kbtn.ghost { background: transparent; border: 1px solid var(--border); color: var(--fg); }
+  .kraken .krow { display: flex; gap: 10px; align-items: center; }
+  .kraken .kpill { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: rgba(234,183,57,.14); color: #EAB739; }
+  .kraken table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .kraken td { padding: 9px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .kraken tr:last-child td { border-bottom: none; }
+  .kraken .t-time { font-variant-numeric: tabular-nums; color: var(--muted-fg); width: 50px; }
+  .kraken .t-name { font-weight: 500; }
+  .kraken .t-name small { display: block; color: var(--muted-fg); font-weight: 400; font-size: 11.5px; }
+  .kraken .t-tag { text-align: right; color: var(--muted-fg); font-size: 12px; white-space: nowrap; }
+  .kraken .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--pos); margin-right: 6px; }
+  .kraken .dot.pend { background: #EAB739; }
+  @media (max-width: 1040px) { .kraken { grid-template-columns: 1fr; } .kraken .cols { grid-template-columns: 1fr; } }
+
+  /* ============ DIRECTION A — Cálido Editorial (terracota) ============ */
+  .A {
+    --display: "Fraunces", serif; --body: "Inter", sans-serif;
+    --word-weight: 600; --word-tracking: -.02em;
+    --bg: #FAF7F2; --fg: #1C1917; --muted-fg: #78716C;
+    --card: #FFFFFF; --input: #FFFFFF; --border: #E7E1D8;
+    --accent: #C05B3B; --on-accent: #FFFFFF; --accent-ink: #9A3F24;
+    --accent-soft: #F3E7E0;
+    --radius: 16px; --radius-sm: 10px; --mark-radius: 10px;
+    --card-shadow: 0 1px 2px rgba(28,25,23,.04);
+    --btn-shadow: 0 1px 2px rgba(154,63,36,.25);
+    --ok-bg: #E5EDE3; --ok-fg: #40613C; --warn-bg: #F7EAD9; --warn-fg: #9A5B18;
+  }
+  /* ============ DIRECTION B — Wellness Suave (salvia) ============ */
+  .B {
+    --display: "Quicksand", sans-serif; --body: "Quicksand", sans-serif;
+    --word-weight: 700; --word-tracking: -.01em;
+    --bg: #F4F1EA; --fg: #2B322A; --muted-fg: #7C8676;
+    --card: #FBFAF6; --input: #FFFFFF; --border: #E2DFD3;
+    --accent: #6B8E7A; --on-accent: #FFFFFF; --accent-ink: #4E6B5B;
+    --accent-soft: #E4EBE2;
+    --radius: 22px; --radius-sm: 16px; --mark-radius: 12px;
+    --card-shadow: 0 8px 24px rgba(43,50,42,.06);
+    --btn-shadow: 0 4px 12px rgba(107,142,122,.3);
+    --ok-bg: #DEEAE0; --ok-fg: #47654F; --warn-bg: #F3E4D2; --warn-fg: #A2643A;
+  }
+  /* ============ DIRECTION C — Humano Vibrante (ámbar/coral) ============ */
+  .C {
+    --display: "Plus Jakarta Sans", sans-serif; --body: "Plus Jakarta Sans", sans-serif;
+    --word-weight: 800; --word-tracking: -.03em;
+    --bg: #FBF6F0; --fg: #201A16; --muted-fg: #857266;
+    --card: #FFFFFF; --input: #FFFFFF; --border: #EDE2D6;
+    --accent: #EA6A3C; --on-accent: #FFFFFF; --accent-ink: #C24E22;
+    --accent-soft: #FBE6D8;
+    --radius: 18px; --radius-sm: 12px; --mark-radius: 14px;
+    --card-shadow: 0 2px 4px rgba(32,26,22,.05);
+    --btn-shadow: 0 6px 16px rgba(234,106,60,.32);
+    --ok-bg: #E8EFE1; --ok-fg: #4B6B3B; --warn-bg: #FCE9CF; --warn-fg: #B06A15;
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>enuno · rebranding — 3 direcciones cálidas</h1>
+    <p>Los mismos componentes reales de enuno (wordmark, navegación, ficha de cliente “Programa”, agenda del día y botón Guardar) en tres ejecuciones distintas de “cálido y humano”. Compara y elige norte.</p>
+  </div>
+
+  <div class="grid">
+    <!-- ================= A ================= -->
+    <div class="panel A">
+      <div class="label">Dirección A · Cálido Editorial <b>Terracota + crema · Fraunces + Inter</b></div>
+      <div class="app">
+        <div class="brandbar">
+          <div class="mark">e</div>
+          <div class="word">en<span>uno</span></div>
+        </div>
+        <div class="nav">
+          <a class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Agenda</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Clientes</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M5 8c0 4 3 6 7 6M19 8c0 4-3 6-7 6"/></svg>Nutrición</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Facturas</a>
+        </div>
+        <div class="card">
+          <div class="cardtitle">Laura Méndez<small>Programa · perder 10 kg y tonificar</small></div>
+          <h2>PROGRAMA</h2>
+          <div class="field"><span>Programa contratado</span><div class="inp">Coaching Premium 12 semanas ▾</div></div>
+          <div class="two">
+            <div class="field"><span>Modalidad de pago</span><div class="inp">Fraccionado ·4×90€ ▾</div></div>
+            <div class="field"><span>Precio acordado (€)</span><div class="inp">360</div></div>
+          </div>
+          <div class="row"><span class="chip warn">Cambios sin guardar</span></div>
+          <div class="row"><button class="btn">Guardar</button><button class="btn ghost">Cancelar</button></div>
+        </div>
+        <div class="agenda">
+          <div class="appt"><div class="avatar">LM</div><div class="time">09:00</div><div class="who">Laura Méndez<small>Sesión presencial · 45 min</small></div></div>
+          <div class="appt"><div class="avatar">DR</div><div class="time">10:30</div><div class="who">David Ruiz<small>Videollamada · revisión</small></div></div>
+        </div>
+      </div>
+      <div class="swatches" style="padding:0 22px 4px">
+        <div class="sw" style="background:#C05B3B"></div><div class="sw" style="background:#FAF7F2"></div>
+        <div class="sw" style="background:#1C1917"></div><div class="sw" style="background:#E7E1D8"></div>
+        <div class="sw" style="background:#5E7A5A"></div>
+      </div>
+      <div class="note"><b>Cálido con criterio.</b> Legible para uso diario y pantallas densas. Ref: Airbnb, Oura, Notion.</div>
+    </div>
+
+    <!-- ================= B ================= -->
+    <div class="panel B">
+      <div class="label">Dirección B · Wellness Suave <b>Salvia + arena · Quicksand</b></div>
+      <div class="app">
+        <div class="brandbar">
+          <div class="mark">e</div>
+          <div class="word">en<span>uno</span></div>
+        </div>
+        <div class="nav">
+          <a class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Agenda</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Clientes</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M5 8c0 4 3 6 7 6M19 8c0 4-3 6-7 6"/></svg>Nutrición</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Facturas</a>
+        </div>
+        <div class="card">
+          <div class="cardtitle">Laura Méndez<small>Programa · perder 10 kg y tonificar</small></div>
+          <h2>PROGRAMA</h2>
+          <div class="field"><span>Programa contratado</span><div class="inp">Coaching Premium 12 semanas ▾</div></div>
+          <div class="two">
+            <div class="field"><span>Modalidad de pago</span><div class="inp">Fraccionado ·4×90€ ▾</div></div>
+            <div class="field"><span>Precio acordado (€)</span><div class="inp">360</div></div>
+          </div>
+          <div class="row"><span class="chip warn">Cambios sin guardar</span></div>
+          <div class="row"><button class="btn">Guardar</button><button class="btn ghost">Cancelar</button></div>
+        </div>
+        <div class="agenda">
+          <div class="appt"><div class="avatar">LM</div><div class="time">09:00</div><div class="who">Laura Méndez<small>Sesión presencial · 45 min</small></div></div>
+          <div class="appt"><div class="avatar">DR</div><div class="time">10:30</div><div class="who">David Ruiz<small>Videollamada · revisión</small></div></div>
+        </div>
+      </div>
+      <div class="swatches" style="padding:0 22px 4px">
+        <div class="sw" style="background:#6B8E7A"></div><div class="sw" style="background:#F4F1EA"></div>
+        <div class="sw" style="background:#2B322A"></div><div class="sw" style="background:#E2DFD3"></div>
+        <div class="sw" style="background:#E8A87C"></div>
+      </div>
+      <div class="note"><b>Calmado, tipo spa.</b> Muy amable, pero puede quedar blando en tablas densas. Ref: Calm, Headspace, Rise.</div>
+    </div>
+
+    <!-- ================= C ================= -->
+    <div class="panel C">
+      <div class="label">Dirección C · Humano Vibrante <b>Coral/ámbar · Plus Jakarta</b></div>
+      <div class="app">
+        <div class="brandbar">
+          <div class="mark">e</div>
+          <div class="word">en<span>uno</span></div>
+        </div>
+        <div class="nav">
+          <a class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Agenda</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Clientes</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M5 8c0 4 3 6 7 6M19 8c0 4-3 6-7 6"/></svg>Nutrición</a>
+          <a><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Facturas</a>
+        </div>
+        <div class="card">
+          <div class="cardtitle">Laura Méndez<small>Programa · perder 10 kg y tonificar</small></div>
+          <h2>PROGRAMA</h2>
+          <div class="field"><span>Programa contratado</span><div class="inp">Coaching Premium 12 semanas ▾</div></div>
+          <div class="two">
+            <div class="field"><span>Modalidad de pago</span><div class="inp">Fraccionado ·4×90€ ▾</div></div>
+            <div class="field"><span>Precio acordado (€)</span><div class="inp">360</div></div>
+          </div>
+          <div class="row"><span class="chip warn">Cambios sin guardar</span></div>
+          <div class="row"><button class="btn">Guardar</button><button class="btn ghost">Cancelar</button></div>
+        </div>
+        <div class="agenda">
+          <div class="appt"><div class="avatar">LM</div><div class="time">09:00</div><div class="who">Laura Méndez<small>Sesión presencial · 45 min</small></div></div>
+          <div class="appt"><div class="avatar">DR</div><div class="time">10:30</div><div class="who">David Ruiz<small>Videollamada · revisión</small></div></div>
+        </div>
+      </div>
+      <div class="swatches" style="padding:0 22px 4px">
+        <div class="sw" style="background:#EA6A3C"></div><div class="sw" style="background:#FBF6F0"></div>
+        <div class="sw" style="background:#201A16"></div><div class="sw" style="background:#EDE2D6"></div>
+        <div class="sw" style="background:#F59E0B"></div>
+      </div>
+      <div class="note"><b>Enérgico y motivador.</b> Con pulso deportivo, pide fotografía real. Ref: Ladder, Future, ClassPass.</div>
+    </div>
+  </div>
+
+  <div class="kraken-wrap">
+    <p class="caption"><b>Dirección D · “Kraken Pro”</b> — terminal profesional oscuro y denso: acento morado, stats tipo ticker y números tabulares. Lo que acabas de pedir, aplicado a enuno (vista back-office del coach).</p>
+    <div class="kraken">
+      <aside class="side">
+        <div class="kbrand"><div class="kmark">e</div><div class="kword">en<span>uno</span></div></div>
+        <nav class="knav">
+          <a class="on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>Agenda</a>
+          <a><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Clientes</a>
+          <a><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8c0 4 3 6 7 6M19 8c0 4-3 6-7 6"/></svg>Nutrición</a>
+          <a><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Facturas</a>
+          <a><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0M16 5a3 3 0 0 1 0 6M22 20a7 7 0 0 0-5-6.7"/></svg>Equipo</a>
+        </nav>
+      </aside>
+      <div class="main">
+        <div class="stats">
+          <div class="stat"><div class="k">Clientes activos</div><div class="v">34</div><div class="d up">+3 este mes</div></div>
+          <div class="stat"><div class="k">MRR</div><div class="v">4.320 €</div><div class="d up">+8,2%</div></div>
+          <div class="stat"><div class="k">Sesiones hoy</div><div class="v">6</div><div class="d down">−1 vs ayer</div></div>
+        </div>
+        <div class="cols">
+          <div class="kcard">
+            <div class="ktitle">Laura Méndez<small>Programa · perder 10 kg y tonificar</small></div>
+            <h3>Programa</h3>
+            <div class="kfield"><span>Programa contratado</span><div class="kinp">Coaching Premium 12 semanas ▾</div></div>
+            <div class="ktwo">
+              <div class="kfield"><span>Modalidad de pago</span><div class="kinp">Fraccionado · 4×90 € ▾</div></div>
+              <div class="kfield"><span>Precio acordado (€)</span><div class="kinp">360</div></div>
+            </div>
+            <div class="krow"><span class="kpill">Cambios sin guardar</span></div>
+            <div class="krow"><button class="kbtn">Guardar</button><button class="kbtn ghost">Cancelar</button></div>
+          </div>
+          <div class="kcard">
+            <h3>Agenda de hoy</h3>
+            <table>
+              <tr><td class="t-time">09:00</td><td class="t-name">Laura Méndez<small>Sesión presencial · 45 min</small></td><td class="t-tag"><span class="dot"></span>Confirmada</td></tr>
+              <tr><td class="t-time">10:30</td><td class="t-name">David Ruiz<small>Videollamada · revisión</small></td><td class="t-tag"><span class="dot"></span>Confirmada</td></tr>
+              <tr><td class="t-time">12:00</td><td class="t-name">Marta Gil<small>Sesión presencial · 60 min</small></td><td class="t-tag"><span class="dot pend"></span>Pendiente</td></tr>
+              <tr><td class="t-time">17:15</td><td class="t-name">Sergio Nadal<small>Primera consulta · 30 min</small></td><td class="t-tag"><span class="dot pend"></span>Pendiente</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

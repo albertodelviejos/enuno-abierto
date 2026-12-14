@@ -1,0 +1,70 @@
+name: Tests de base de datos
+
+# El meta-test estructural (supabase/tests/00) es lo que impide que alguien añada una tabla
+# de negocio sin RLS + policy de tenant + trigger de auto-stamp, o sea lo único que sostiene
+# el aislamiento entre coaches por construcción. Hasta 2026-08-03 no corría en ningún sitio
+# —pgTAP ni siquiera estaba instalado en la base local— y llevaba tiempo fallando sin que
+# nadie lo viera. Un meta-test que no se ejecuta no protege de nada: por eso está aquí.
+
+on:
+  push:
+    paths:
+      - 'supabase/**'
+      - 'src/lib/supabase/database.types.ts'
+      - '.github/workflows/db-tests.yml'
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'src/lib/supabase/database.types.ts'
+      - '.github/workflows/db-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  pgtap:
+    name: pgTAP sobre una base limpia
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Versión FIJA, la misma que se usa en local. Con `latest`, la 3.x dejó de aceptar
+      # la sección [inbucket] de config.toml y el job moría antes de aplicar una sola
+      # migración. Subirla a propósito, junto con config.toml.
+      - name: Instalar el CLI de Supabase
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.117.0
+
+      # Levanta Postgres y aplica TODA la cadena de migraciones desde cero. Que esto pase
+      # ya es media prueba: detecta migraciones que no aplican limpio sobre base vacía.
+      - name: Levantar Supabase local
+        id: start
+        run: supabase start
+
+      - name: Ejecutar los tests
+        run: supabase test db
+
+      # Tipos de TS del esquema (auditoría A3). src/lib/supabase/database.types.ts tiene que
+      # ser EXACTAMENTE lo que sale de la cadena de migraciones: si una migración cambia una
+      # columna o una RPC y no se regeneran, este paso falla y el build no se entera tarde.
+      # Para regenerarlos: descarga el artefacto «database-types» de esta ejecución y
+      # cópialo encima de src/lib/supabase/database.types.ts.
+      - name: Generar los tipos de TS desde la base limpia
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: supabase gen types typescript --local --schema public > "$RUNNER_TEMP/database.types.ts"
+
+      - name: Guardar los tipos generados
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: database-types
+          path: ${{ runner.temp }}/database.types.ts
+
+      - name: Comprobar que los tipos versionados están al día
+        if: ${{ !cancelled() && steps.start.outcome == 'success' }}
+        run: diff -u src/lib/supabase/database.types.ts "$RUNNER_TEMP/database.types.ts"
+
+      - name: Diagnóstico si algo falla
+        if: failure()
+        run: supabase status || true

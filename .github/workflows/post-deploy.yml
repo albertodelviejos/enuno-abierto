@@ -1,0 +1,98 @@
+name: Comprobación tras desplegar
+
+# Tras cada despliegue de producción en Vercel pregunta a /api/health si la base tiene las
+# migraciones que necesita el código recién desplegado (auditoría A4, docs/MIGRACIONES.md).
+# Si va por detrás, el job falla: la web ya está en la calle y le falta una migración que
+# nadie ha aplicado. No arregla nada; solo avisa, que hasta ahora no avisaba nadie.
+#
+# Secretos y variables (Settings → Secrets and variables → Actions). Ninguno es obligatorio
+# para que el job corra, pero sin el primero solo se sabe "bien" o "mal":
+#   · secreto CRON_SECRET — el mismo valor que en Vercel. Con él, /api/health devuelve el
+#     detalle (versión esperada, versión de la base, error) y sale en el resumen del job.
+#   · secreto VERCEL_AUTOMATION_BYPASS_SECRET — si la protección de despliegues de Vercel
+#     tapa la URL del despliegue (responde 401/302 en vez de llegar a la ruta).
+#   · variable HEALTH_BASE_URL — p. ej. https://enuno.app: llama ahí en vez de a la URL del
+#     despliegue. La otra salida si la protección de Vercel estorba.
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: /api/health en producción
+    # Vercel llama al entorno "Production" (o "Production – <proyecto>" si hay varios
+    # proyectos en el repo). Los previews no se comprueban: no está claro contra qué base
+    # trabajan (docs/MIGRACIONES.md, staging).
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment_status.environment, 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Llamar a /api/health
+        env:
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+          HEALTH_BASE_URL: ${{ vars.HEALTH_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+
+          base="${HEALTH_BASE_URL:-$DEPLOY_URL}"
+          if [ -z "$base" ]; then
+            echo "::error::El despliegue no trae environment_url y no hay variable HEALTH_BASE_URL."
+            exit 1
+          fi
+          url="${base%/}/api/health"
+          echo "Comprobando $url"
+
+          headers=()
+          if [ -n "$CRON_SECRET" ]; then
+            headers+=(-H "Authorization: Bearer $CRON_SECRET")
+          else
+            echo "::notice::Sin el secreto CRON_SECRET, /api/health solo dice ok o no (sin versiones)."
+          fi
+          if [ -n "$VERCEL_BYPASS" ]; then
+            headers+=(-H "x-vercel-protection-bypass: $VERCEL_BYPASS")
+          fi
+
+          # Unos reintentos: recién desplegada, la función puede tardar en arrancar.
+          code=000
+          for intento in 1 2 3; do
+            code=$(curl -s -o body.json -w '%{http_code}' --max-time 20 "${headers[@]}" "$url") || true
+            [ "$code" = 200 ] && break
+            echo "Intento $intento: HTTP $code"
+            [ "$intento" = 3 ] || sleep 10
+          done
+
+          echo "HTTP $code"
+          cat body.json 2>/dev/null || true
+          echo
+          {
+            echo "### /api/health tras el despliegue"
+            echo
+            echo "\`$url\` → HTTP $code"
+            echo
+            echo '```json'
+            head -c 2000 body.json 2>/dev/null || true
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          case "$code" in
+            200)
+              echo "La base tiene las migraciones que necesita este despliegue."
+              ;;
+            503)
+              echo "::error::La base va por detrás del código desplegado (o no responde). Falta aplicar alguna migración: ver docs/MIGRACIONES.md."
+              exit 1
+              ;;
+            *)
+              echo "::error::No se pudo comprobar (HTTP $code). Si es 401/302, es la protección de despliegues de Vercel: define la variable HEALTH_BASE_URL o el secreto VERCEL_AUTOMATION_BYPASS_SECRET."
+              exit 1
+              ;;
+          esac

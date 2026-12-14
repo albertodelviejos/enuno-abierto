@@ -1,0 +1,103 @@
+name: Aplicar migraciones a producción
+
+# Aplica supabase/migrations/ a la base de producción con `supabase db push`
+# (auditoría A4, docs/MIGRACIONES.md).
+#
+# Las migraciones de este proyecto son «una decisión con testigos» (CLAUDE.md): nunca se
+# aplican solas. Por eso:
+#   · solo se lanza a mano (Actions → este workflow → Run workflow);
+#   · el job usa el entorno `produccion`, y ese entorno tiene que tener revisores
+#     obligatorios (Settings → Environments → produccion → Required reviewers). Esa
+#     aprobación es el testigo, y queda registrada en GitHub con quién y cuándo;
+#   · por defecto NO aplica: enseña qué aplicaría (--dry-run). Para aplicar, se vuelve a
+#     lanzar marcando «aplicar», ya sabiendo qué va a entrar.
+#
+# Secretos, en el entorno `produccion` (no en el repo: así solo los lee un job aprobado).
+# Sin ellos, el job falla en el primer paso sin tocar nada:
+#   · SUPABASE_ACCESS_TOKEN — token personal de Supabase (Account → Access Tokens).
+#   · SUPABASE_DB_PASSWORD  — contraseña de Postgres del proyecto.
+#   · SUPABASE_PROJECT_REF  — ref del proyecto del pool (docs/INSTANCIAS.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'Aplicar de verdad. Sin marcar, solo enseña qué migraciones aplicaría.'
+        type: boolean
+        default: false
+
+# Nunca dos a la vez contra la misma base.
+concurrency:
+  group: db-push-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    name: supabase db push
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produccion
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+
+    steps:
+      - name: Comprobar los secretos
+        run: |
+          faltan=()
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || faltan+=(SUPABASE_ACCESS_TOKEN)
+          [ -n "$SUPABASE_DB_PASSWORD" ] || faltan+=(SUPABASE_DB_PASSWORD)
+          [ -n "$SUPABASE_PROJECT_REF" ] || faltan+=(SUPABASE_PROJECT_REF)
+          if [ ${#faltan[@]} -gt 0 ]; then
+            echo "::error::Faltan secretos en el entorno produccion: ${faltan[*]}. No se ha tocado nada (docs/MIGRACIONES.md)."
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::warning::Se aplican las migraciones de la rama $GITHUB_REF_NAME, no de main. Si el fichero cambia antes de mergear, producción y el repo no coincidirán."
+          fi
+
+      - uses: actions/checkout@v7
+
+      # La misma versión que db-tests.yml: lo que se prueba es lo que se aplica.
+      - name: Instalar el CLI de Supabase
+        uses: supabase/setup-cli@v3
+        with:
+          version: 2.117.0
+
+      - name: Enlazar el proyecto
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Qué se aplicaría (dry run)
+        run: |
+          set -o pipefail
+          supabase db push --dry-run 2>&1 | tee dry-run.txt
+          {
+            echo "### Migraciones pendientes en producción"
+            echo
+            echo "Rama \`$GITHUB_REF_NAME\`, commit \`${GITHUB_SHA::7}\`, aplicar: \`${{ inputs.aplicar }}\`"
+            echo
+            echo '```'
+            cat dry-run.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Aplicar
+        if: ${{ inputs.aplicar }}
+        run: supabase db push --yes
+
+      - name: Historial de producción después de aplicar
+        if: ${{ inputs.aplicar }}
+        run: |
+          set -o pipefail
+          supabase migration list --linked 2>&1 | tee lista.txt
+          {
+            echo "### Historial de migraciones tras aplicar"
+            echo
+            echo '```'
+            tail -n 20 lista.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
