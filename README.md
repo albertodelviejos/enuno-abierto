@@ -15,6 +15,23 @@ A platform for personal trainers and their teams. It has two parts:
 
 It is in production, with real businesses on it. It was built for the Spanish market, so the interface, the code comments and the rest of the documentation are in Spanish. This README is in both languages.
 
+## Screenshots
+
+From a local instance with made-up data: no real business or client appears here.
+
+<p>
+  <img src="docs/capturas/panel.png" alt="Team dashboard: today's appointments, calls, sales and revenue, pending payments and results per coach" width="100%">
+</p>
+<p>
+  <img src="docs/capturas/clientes.png" alt="Client list with each client's health level, status and renewal date" width="49%">
+  <img src="docs/capturas/cliente.png" alt="Client profile: this week's training, recent metrics and goals" width="49%">
+</p>
+<p align="center">
+  <img src="docs/capturas/app-hoy.png" alt="Client app: this week's workouts" width="30%">
+  <img src="docs/capturas/app-progreso.png" alt="Client app: weight trend and achievements" width="30%">
+  <img src="docs/capturas/app-mensajes.png" alt="Client app: chat with the coach" width="30%">
+</p>
+
 ## What it does
 
 **Team dashboard.** Each business has three roles (admin, sales and coach), and each one only sees what it needs.

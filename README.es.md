@@ -15,6 +15,23 @@ Plataforma para entrenadores personales y sus equipos. Tiene dos partes:
 
 Está en producción, con negocios reales dentro. Se hizo para el mercado español, así que la interfaz, los comentarios del código y el resto de la documentación están en español. Este README está en los dos idiomas.
 
+## Capturas
+
+Salen de una instancia local con datos inventados: no aparece ningún negocio ni cliente real.
+
+<p>
+  <img src="docs/capturas/panel.png" alt="Panel del equipo: agendas, llamadas, ventas y facturación del día, cobros pendientes y resultados por coach" width="100%">
+</p>
+<p>
+  <img src="docs/capturas/clientes.png" alt="Lista de clientes con el semáforo de salud, el estado y la fecha de renovación" width="49%">
+  <img src="docs/capturas/cliente.png" alt="Ficha de cliente: entrenos de la semana, métricas recientes y objetivos" width="49%">
+</p>
+<p align="center">
+  <img src="docs/capturas/app-hoy.png" alt="App del cliente: los entrenos de la semana" width="30%">
+  <img src="docs/capturas/app-progreso.png" alt="App del cliente: evolución del peso y logros" width="30%">
+  <img src="docs/capturas/app-mensajes.png" alt="App del cliente: chat con su coach" width="30%">
+</p>
+
 ## Qué hace
 
 **Panel del equipo.** Cada negocio tiene tres roles (admin, comercial y coach), y cada uno ve solo lo que le toca.
